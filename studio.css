@@ -455,6 +455,44 @@
 .panel-links a { color: var(--a1); font-size: 14px; border-bottom: 1px solid rgba(110, 243, 196, 0.35); }
 .panel-links a:hover { border-bottom-color: var(--a1); }
 
+/* Sample pages inside a gallery entry. Closed until someone opens them, so the
+   page itself stays light and the images are fetched only when asked for. */
+
+.pages { margin-top: 10px; }
+
+.pages summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  color: var(--a1);
+  cursor: pointer;
+  list-style: none;
+  padding-bottom: 2px;
+  border-bottom: 1px solid rgba(110, 243, 196, 0.35);
+}
+
+.pages summary::-webkit-details-marker { display: none; }
+.pages summary:hover { border-bottom-color: var(--a1); }
+.pages summary::before { content: "+"; font-weight: 600; }
+.pages[open] summary::before { content: "\2212"; }
+.pages[open] summary { margin-bottom: 12px; }
+
+.pages summary:focus-visible,
+.pages-strip a:focus-visible { outline: 2px solid var(--a1); outline-offset: 3px; border-radius: 3px; }
+
+.pages-strip { display: grid; gap: 12px; }
+.pages-strip a { display: block; border-radius: 12px; }
+
+.pages-strip img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: #0a0e14;
+}
+
 .panel-copy { margin-top: 16px; color: var(--ink-2); max-width: 60ch; }
 
 .sound-inline { margin-top: 4px; }
