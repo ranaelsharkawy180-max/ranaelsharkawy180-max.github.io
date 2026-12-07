@@ -1,0 +1,546 @@
+/* The studio page: a room built from CSS 3D layers, drag, and glass panels. */
+
+.studio-page { --r: 16px; }
+
+/* Top bar */
+
+.topbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 20px;
+    background: linear-gradient(180deg, rgba(5, 7, 13, 0.85), rgba(5, 7, 13, 0));
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+}
+
+.back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+}
+
+.back:hover { color: var(--a1); }
+
+.topbar-title {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+}
+
+/* Room */
+
+.studio-main { position: relative; z-index: 1; }
+
+.room-section { padding: 76px 0 0; }
+
+.room-head {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 0 24px;
+}
+
+.room-head h1 {
+    margin: 12px 0 0;
+    font-size: clamp(30px, 4.6vw, 52px);
+    line-height: 1.06;
+    letter-spacing: -0.035em;
+    font-weight: 650;
+    max-width: 18ch;
+}
+
+.room-lead {
+    margin-top: 16px;
+    color: var(--ink-2);
+    max-width: 52ch;
+    font-size: 16px;
+}
+
+.room3d {
+    position: relative;
+    margin-top: 26px;
+    height: min(74vh, 620px);
+    min-height: 420px;
+    perspective: 1150px;
+    perspective-origin: 50% 52%;
+    overflow: hidden;
+    touch-action: pan-y;
+}
+
+.room-inner {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    transition: transform 0.3s ease-out;
+    will-change: transform;
+}
+
+.wall3d {
+    position: absolute;
+    left: -8%;
+    right: -8%;
+    top: 0;
+    bottom: 24%;
+    transform: translateZ(-520px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    background:
+        radial-gradient(60% 60% at 24% 16%, rgba(255, 186, 130, 0.20), transparent 72%),
+        radial-gradient(55% 50% at 78% 30%, rgba(155, 140, 255, 0.15), transparent 74%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.006));
+}
+
+.floor3d {
+    position: absolute;
+    left: -20%;
+    right: -20%;
+    bottom: -12%;
+    height: 74%;
+    transform: rotateX(76deg) translateZ(-140px);
+    transform-origin: 50% 100%;
+    background-image:
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.10) 0 1px, transparent 1px 86px),
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.08) 0 1px, transparent 1px 86px);
+    mask-image: radial-gradient(62% 66% at 50% 24%, #000 18%, transparent 76%);
+    -webkit-mask-image: radial-gradient(62% 66% at 50% 24%, #000 18%, transparent 76%);
+}
+
+.beam3d {
+    position: absolute;
+    top: -8%;
+    width: 17vmin;
+    height: 130%;
+    filter: blur(18px);
+    opacity: 0.55;
+    pointer-events: none;
+}
+
+.beam3d-a {
+    left: 12%;
+    transform: rotate(13deg) translateZ(-320px);
+    background: linear-gradient(180deg, rgba(255, 205, 150, 0.20), transparent);
+}
+
+.beam3d-b {
+    right: 14%;
+    transform: rotate(-12deg) translateZ(-380px);
+    background: linear-gradient(180deg, rgba(110, 243, 196, 0.16), transparent);
+}
+
+.light3d {
+    position: absolute;
+    width: 70vmax;
+    height: 70vmax;
+    left: 50%;
+    top: 40%;
+    margin: -35vmax 0 0 -35vmax;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 205, 155, 0.14), transparent 62%);
+    pointer-events: none;
+    transform: translateZ(-60px);
+    opacity: 0;
+    transition: opacity 0.5s ease;
+}
+
+/* Objects */
+
+.obj {
+    position: absolute;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    transform-style: preserve-3d;
+    transform: translate3d(var(--dx, 0px), var(--dy, 0px), var(--z, 0px)) scale(var(--s, 1));
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.obj:focus-visible { outline: 2px solid var(--a1); outline-offset: 14px; border-radius: 12px; }
+
+.obj.is-dragging { transition: none; cursor: grabbing; }
+
+.obj-float {
+    display: block;
+    animation: bob 7s ease-in-out infinite;
+    will-change: transform;
+}
+
+.obj-book .obj-float { animation-duration: 8.5s; animation-delay: -1.4s; }
+.obj-phones .obj-float { animation-duration: 9.5s; animation-delay: -3.1s; }
+
+@keyframes bob {
+    0%, 100% { transform: translateY(-6px); }
+    50% { transform: translateY(6px); }
+}
+
+.obj-art { display: block; position: relative; }
+
+.obj-label {
+    display: block;
+    margin-top: 18px;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    transition: color 0.25s ease;
+}
+
+.obj:hover .obj-label,
+.obj:focus-visible .obj-label { color: var(--a1); }
+
+.obj-shadow {
+    position: absolute;
+    left: 50%;
+    bottom: -34px;
+    width: 78%;
+    height: 22px;
+    transform: translateX(calc(-50% + var(--lx, 0px)));
+    background: radial-gradient(50% 50% at 50% 50%, rgba(0, 0, 0, 0.65), transparent 72%);
+    filter: blur(9px);
+    transition: transform 0.35s ease;
+    pointer-events: none;
+}
+
+/* Camera */
+
+.obj-camera { left: 11%; top: 30%; --z: 40px; --s: 1.06; }
+.art-camera { width: 224px; }
+
+.cam-body {
+    position: relative;
+    display: block;
+    height: 138px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background:
+        linear-gradient(160deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.03) 46%, rgba(255, 255, 255, 0.08));
+    box-shadow: 0 24px 50px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+.cam-top {
+    position: absolute;
+    left: 14px;
+    right: 46%;
+    top: -12px;
+    height: 14px;
+    border-radius: 6px 6px 0 0;
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.05));
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-bottom: 0;
+}
+
+.cam-lens {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 88px;
+    height: 88px;
+    margin: -44px 0 0 -44px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    background: radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.22), rgba(10, 16, 26, 0.9) 58%);
+    display: grid;
+    place-items: center;
+    box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.7);
+}
+
+.cam-glass {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.9), rgba(110, 243, 196, 0.35) 30%, rgba(60, 90, 140, 0.55) 62%, rgba(6, 10, 18, 0.95) 100%);
+    box-shadow: 0 0 24px rgba(110, 243, 196, 0.35);
+}
+
+.cam-flash {
+    position: absolute;
+    right: 16px;
+    top: 16px;
+    width: 26px;
+    height: 18px;
+    border-radius: 5px;
+    background: linear-gradient(150deg, rgba(255, 226, 190, 0.9), rgba(255, 180, 120, 0.35));
+    box-shadow: 0 0 22px rgba(255, 190, 130, 0.55);
+}
+
+/* Sketchbook */
+
+.obj-book { left: 41%; top: 46%; --z: -90px; --s: 0.92; }
+.art-book { width: 232px; height: 150px; }
+
+.book-page {
+    position: absolute;
+    top: 0;
+    width: 50%;
+    height: 100%;
+    background:
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.16) 0 1px, transparent 1px 16px),
+        linear-gradient(160deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.06));
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow: 0 22px 44px rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(7px);
+    -webkit-backdrop-filter: blur(7px);
+}
+
+.book-left {
+    left: 0;
+    border-radius: 10px 3px 3px 12px;
+    transform: perspective(600px) rotateY(16deg);
+    transform-origin: 100% 50%;
+}
+
+.book-right {
+    right: 0;
+    border-radius: 3px 10px 12px 3px;
+    transform: perspective(600px) rotateY(-16deg);
+    transform-origin: 0 50%;
+}
+
+.book-spine {
+    position: absolute;
+    left: 50%;
+    top: -4px;
+    bottom: -4px;
+    width: 10px;
+    margin-left: -5px;
+    background: linear-gradient(90deg, rgba(0, 0, 0, 0.55), rgba(110, 243, 196, 0.35), rgba(0, 0, 0, 0.55));
+    filter: blur(1px);
+}
+
+/* Headphones */
+
+.obj-phones { right: 13%; top: 20%; --z: -150px; --s: 0.86; }
+.art-phones { width: 168px; height: 176px; position: relative; }
+
+.phone-band {
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    top: 6px;
+    height: 120px;
+    border: 9px solid rgba(255, 255, 255, 0.30);
+    border-bottom: 0;
+    border-radius: 90px 90px 0 0;
+    box-shadow: 0 0 30px rgba(110, 243, 196, 0.18), inset 0 0 18px rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+}
+
+.phone-cup {
+    position: absolute;
+    top: 104px;
+    width: 48px;
+    height: 64px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.20), rgba(255, 255, 255, 0.05));
+    box-shadow: 0 18px 34px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.phone-cup-l { left: -8px; }
+.phone-cup-r { right: -8px; }
+
+/* Hint and legend */
+
+.room-hint {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 6px 24px 0;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+}
+
+.legend {
+    max-width: 1080px;
+    margin: 18px auto 0;
+    padding: 0 24px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+}
+
+.legend button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.035);
+    color: var(--ink-2);
+    font-size: 13.5px;
+    text-align: left;
+}
+
+.legend button:hover { border-color: rgba(110, 243, 196, 0.4); color: var(--ink); }
+
+.legend-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--a1);
+    box-shadow: 0 0 10px var(--a1);
+    flex: none;
+}
+
+/* Panels */
+
+.panels {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 54px 24px 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+}
+
+.panel { padding: 24px 22px; }
+
+.panel-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.panel-kicker {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--a1);
+}
+
+.panel h2 { margin: 0; font-size: 24px; letter-spacing: -0.02em; }
+
+.panel-close {
+    margin-left: auto;
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--line-2);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--ink-2);
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    display: none;
+}
+
+.panel-list { margin-top: 18px; display: flex; flex-direction: column; gap: 16px; }
+
+.panel-list li { padding-top: 16px; border-top: 1px solid var(--line); }
+.panel-list li:first-child { padding-top: 0; border-top: 0; }
+
+.panel-item-title { font-weight: 650; font-size: 15.5px; }
+.panel-item-note { margin-top: 4px; color: var(--ink-2); font-size: 14.5px; max-width: 62ch; }
+
+.panel-links { margin-top: 8px; }
+.panel-links a { color: var(--a1); font-size: 14px; border-bottom: 1px solid rgba(110, 243, 196, 0.35); }
+.panel-links a:hover { border-bottom-color: var(--a1); }
+
+.panel-copy { margin-top: 16px; color: var(--ink-2); max-width: 60ch; }
+
+.sound-inline { margin-top: 4px; }
+
+/* When the script is running, panels become overlays */
+
+.panels-js .panels {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    display: none;
+    padding: 0;
+    max-width: none;
+    place-items: center;
+}
+
+.panels-js .panels.is-open { display: grid; }
+
+.panels-js .panels::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(3, 5, 10, 0.72);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+}
+
+.panels-js .panel {
+    position: relative;
+    display: none;
+    width: min(560px, calc(100vw - 32px));
+    max-height: min(78vh, 620px);
+    overflow: auto;
+    border-radius: 18px;
+    background: rgba(12, 18, 28, 0.92);
+    box-shadow: 0 40px 90px rgba(0, 0, 0, 0.6);
+}
+
+.panels-js .panel.is-open { display: block; }
+.panels-js .panel-close { display: inline-block; }
+
+/* Smaller screens */
+
+@media (max-width: 760px) {
+    .room-section { padding-top: 68px; }
+    .room3d { height: min(66vh, 460px); min-height: 340px; perspective: 900px; }
+    .art-camera { width: 150px; }
+    .cam-body { height: 96px; border-radius: 12px; }
+    .cam-lens { width: 62px; height: 62px; margin: -31px 0 0 -31px; }
+    .cam-glass { width: 36px; height: 36px; }
+    .cam-flash { width: 18px; height: 13px; right: 12px; top: 12px; }
+    .art-book { width: 158px; height: 104px; }
+    .art-phones { width: 116px; height: 122px; }
+    .phone-band { height: 82px; border-width: 7px; }
+    .phone-cup { top: 72px; width: 34px; height: 46px; }
+    .obj-camera { left: 4%; top: 26%; --s: 1; }
+    .obj-book { left: 26%; top: 58%; --s: 0.92; }
+    .obj-phones { right: 2%; top: 14%; --s: 0.82; }
+    .obj-label { font-size: 9px; margin-top: 12px; }
+    .obj-shadow { bottom: -24px; }
+    .panels { padding: 40px 20px 0; }
+    .panels-js .panel {
+        width: 100vw;
+        max-height: 82vh;
+        border-radius: 18px 18px 0 0;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        animation: sheet-up 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+}
+
+@keyframes sheet-up {
+    from { transform: translateY(28px); opacity: 0.6; }
+    to { transform: none; opacity: 1; }
+}
+
+@media (min-width: 860px) {
+    .legend { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .panels:not(.panels-js .panels) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .room-head { padding: 0 40px; }
+    .room-hint, .legend { padding-left: 40px; padding-right: 40px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .obj-float { animation: none !important; }
+    .room-inner { transform: none !important; }
+    .light3d { transition: none; }
+}
