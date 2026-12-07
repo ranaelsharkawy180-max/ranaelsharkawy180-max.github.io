@@ -411,18 +411,15 @@ h3 { font-size: 24px; line-height: 1.25; }
 
 /* Portrait */
 
-.portrait { margin: 0 0 16px; }
-
-.portrait img {
-    display: block;
-    width: 100%;
-    height: auto;
+.portrait {
+    margin: 0 0 16px;
     aspect-ratio: 1 / 1;
-    object-fit: cover;
-    object-position: center 30%;
     border-radius: 12px;
     border: 1px solid var(--hairline);
-    background: var(--sand);
+    background-color: var(--sand);
+    background-size: cover;
+    background-position: center 30%;
+    background-repeat: no-repeat;
 }
 
 /* About */
